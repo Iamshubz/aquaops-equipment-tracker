@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-seed/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+LEARNING_GUIDE.md

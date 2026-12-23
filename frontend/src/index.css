@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-primary: #164e63;
+  --color-primary-hover: #0e3a4b;
+  --color-primary-tint: #e0f2fe;
+
+  --color-accent: #0d9488;
+  --color-accent-hover: #0f766e;
+  --color-accent-tint: #f0fdfa;
+  --color-accent-border: #99f6e4;
+
+  --color-canvas: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-surface-hover: #f8fafc;
+
+  --color-ink: #102a3a;
+  --color-ink-muted: #64748b;
+
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+
+  --color-available: #15803d;
+  --color-available-bg: #dcfce7;
+  --color-available-ink: #166534;
+
+  --color-in-use: #2563eb;
+  --color-in-use-bg: #dbeafe;
+  --color-in-use-ink: #1e40af;
+
+  --color-maintenance: #b45309;
+  --color-maintenance-bg: #fef3c7;
+  --color-maintenance-ink: #92400e;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-danger-ink: #991b1b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  button,
+  select,
+  input {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-grid-bg {
+  background-color: #123e4f;
+  background-image:
+    linear-gradient(to right, rgba(153, 246, 228, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(153, 246, 228, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes aquaops-row-flash {
+  0% {
+    background-color: #ccfbf1;
+  }
+  70% {
+    background-color: #f0fdfa;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.row-sync-flash {
+  animation: aquaops-row-flash 2.6s ease-out forwards;
+}
+
+@keyframes aquaops-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.drawer-enter {
+  animation: aquaops-slide-in 200ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes aquaops-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-enter {
+  animation: aquaops-fade-in 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}

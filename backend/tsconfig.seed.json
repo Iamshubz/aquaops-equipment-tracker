@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-seed",
+    "types": ["node"],
+    "sourceMap": false
+  },
+  "include": ["prisma/seed.ts", "src/config/env.ts", "src/db/prisma.ts"],
+  "exclude": ["node_modules", "dist", "tests"]
+}
