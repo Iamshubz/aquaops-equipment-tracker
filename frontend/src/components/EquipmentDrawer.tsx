@@ -99,7 +99,6 @@ export function EquipmentDrawer({
     }
     const timer = window.setTimeout(() => setFocus('name'), 60);
     return () => window.clearTimeout(timer);
-    // Reset only when opening or switching record ID.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, mode, equipment?.id, reset, setFocus]);
 
@@ -161,7 +160,6 @@ export function EquipmentDrawer({
       />
 
       <div className="drawer-enter relative z-10 flex h-full w-full max-w-md flex-col bg-surface shadow-[0_12px_32px_rgba(16,42,58,0.16)]">
-        {/* Header */}
         <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
             <h2
@@ -183,7 +181,6 @@ export function EquipmentDrawer({
           </button>
         </div>
 
-        {/* Body */}
         <form
           id="equipment-form"
           noValidate
@@ -369,7 +366,6 @@ export function EquipmentDrawer({
           </div>
         </form>
 
-        {/* Footer */}
         <div className="flex items-center justify-end gap-2.5 border-t border-line bg-surface px-6 py-4">
           <button
             type="button"

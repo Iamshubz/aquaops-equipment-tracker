@@ -154,13 +154,11 @@ export function DashboardPage() {
     editingEquipmentRef.current = editingEquipment;
   }, [editingEquipment]);
 
-  // Keep relative timestamps fresh every 30 seconds without faking any data.
   useEffect(() => {
     const interval = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, []);
 
-  // Clean up highlight timers on unmount.
   useEffect(() => {
     const timers = highlightTimersRef.current;
     return () => {
@@ -168,7 +166,6 @@ export function DashboardPage() {
     };
   }, []);
 
-  // Debounce search input cleanly.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearchQuery(searchInput.trim());
@@ -251,9 +248,7 @@ export function DashboardPage() {
       if (BigInt(eventId) > BigInt(lastEventIdRef.current)) {
         lastEventIdRef.current = eventId;
       }
-    } catch {
-      // Ignore malformed cursor.
-    }
+    } catch {}
     return true;
   }, []);
 
@@ -287,7 +282,6 @@ export function DashboardPage() {
             );
             setTotalFiltered((t) => Math.max(0, t - 1));
           } else {
-            // Item may be on another page — refresh counts accurately.
             void fetchInventory({ silent: true });
           }
           return prev.filter((item) => item.id !== deletedId);
@@ -317,7 +311,6 @@ export function DashboardPage() {
         return;
       }
 
-      // Ensure type dropdown includes newly added types immediately.
       setAvailableTypes((prev) =>
         prev.includes(incoming.type)
           ? prev
@@ -351,7 +344,6 @@ export function DashboardPage() {
           }
           const copy = [...prev];
           copy[existsIndex] = incoming;
-          // Move recently updated item to top when sorting by updatedAt desc.
           copy.sort(
             (a, b) =>
               Date.parse(b.updatedAt) - Date.parse(a.updatedAt) ||
@@ -424,11 +416,8 @@ export function DashboardPage() {
             nextCursor = pageRes.nextCursor;
             keepReading = pageRes.hasMore;
           }
-        } catch {
-          // Fall back to full database state sync below.
-        }
+        } catch {}
       }
-      // Always synchronize counts & current page with authoritative DB state after reconnect.
       void fetchInventory({ silent: true });
     },
     [fetchInventory, handleRealtimeEvent],
@@ -549,7 +538,6 @@ export function DashboardPage() {
     setUpdatingStatusIds((prev) => new Set(prev).add(item.id));
     localMutationIdsRef.current.add(item.id);
 
-    // Optimistic UI update that safely rolls back if the request fails.
     setItems((prev) =>
       prev.map((row) =>
         row.id === item.id ? { ...row, status: nextStatus } : row,
@@ -572,7 +560,6 @@ export function DashboardPage() {
       });
     } catch (error) {
       localMutationIdsRef.current.delete(item.id);
-      // Roll back optimistic state immediately.
       setItems((prev) =>
         prev.map((row) => (row.id === previousItem.id ? previousItem : row)),
       );
@@ -649,7 +636,6 @@ export function DashboardPage() {
       />
 
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
-        {/* Connection interruption notice */}
         {connectionState !== 'live' ? (
           <div
             role="status"
@@ -677,7 +663,6 @@ export function DashboardPage() {
           </div>
         ) : null}
 
-        {/* Page Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-ink">
@@ -699,7 +684,6 @@ export function DashboardPage() {
           </button>
         </div>
 
-        {/* Summary Strip */}
         <div className="mt-5">
           <SummaryStrip
             summary={summary}
@@ -711,12 +695,10 @@ export function DashboardPage() {
           />
         </div>
 
-        {/* Main Workspace Card */}
         <section
           aria-label="Equipment list"
           className="mt-4 overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(16,42,58,0.04)]"
         >
-          {/* Toolbar */}
           <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
               <div className="relative flex-1 sm:max-w-xs">
@@ -833,7 +815,6 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Content States */}
           {isLoading ? (
             <div className="space-y-3 p-5" aria-label="Loading equipment">
               {Array.from({ length: 6 }).map((_, index) => (
@@ -907,7 +888,6 @@ export function DashboardPage() {
             )
           ) : (
             <>
-              {/* Desktop table or grid */}
               <div className="hidden md:block">
                 {viewMode === 'table' ? (
                   <EquipmentTable
@@ -941,7 +921,6 @@ export function DashboardPage() {
                 )}
               </div>
 
-              {/* Mobile card layout */}
               <div className="md:hidden">
                 <EquipmentCards
                   items={items}
@@ -959,7 +938,6 @@ export function DashboardPage() {
                 />
               </div>
 
-              {/* Footer with count & pagination */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-hover/50 px-5 py-3 text-xs text-ink-muted">
                 <span className="tabular-nums">
                   Showing {items.length} of {totalFiltered} item

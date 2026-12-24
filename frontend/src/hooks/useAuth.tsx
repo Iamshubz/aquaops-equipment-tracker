@@ -107,7 +107,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await logoutRequest();
     } catch {
-      // Clear local session even if server already revoked it or is offline.
     } finally {
       clearStoredToken();
       setToken(null);

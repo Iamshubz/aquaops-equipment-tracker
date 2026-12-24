@@ -20,16 +20,12 @@ export function setStoredToken(token: string, expiresAt: string): void {
   try {
     window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
     window.localStorage.setItem(EXPIRES_STORAGE_KEY, expiresAt);
-  } catch {
-    // Ignore storage errors in restricted contexts.
-  }
+  } catch {}
 }
 
 export function clearStoredToken(): void {
   try {
     window.localStorage.removeItem(TOKEN_STORAGE_KEY);
     window.localStorage.removeItem(EXPIRES_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors in restricted contexts.
-  }
+  } catch {}
 }

@@ -17,7 +17,6 @@ export function AuthLayout({
 }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
-      {/* Form Column */}
       <main className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-12 lg:w-[46%] lg:flex-none lg:px-14 lg:py-10 xl:w-[44%]">
         <div>
           <BrandLogo size="lg" />
@@ -41,7 +40,6 @@ export function AuthLayout({
         <div className="text-xs text-slate-400">AquaOps Fleet Operations</div>
       </main>
 
-      {/* Underwater ROV Photography Column */}
       <aside className="relative min-h-[260px] flex-1 overflow-hidden bg-[#103846] lg:min-h-screen">
         <img
           src={rovHero}
