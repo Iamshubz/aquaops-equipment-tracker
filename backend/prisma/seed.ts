@@ -89,7 +89,7 @@ async function seed(): Promise<void> {
 
   const demoAccounts = [
     {
-      name: env.DEMO_USER_NAME ?? 'Sarah Klein',
+      name: env.DEMO_USER_NAME ?? 'Shubham K',
       email: env.DEMO_USER_EMAIL,
       password: env.DEMO_USER_PASSWORD,
       role: 'ADMIN' as const,
@@ -97,7 +97,7 @@ async function seed(): Promise<void> {
     ...(env.DEMO_USER_EMAIL_2 && env.DEMO_USER_PASSWORD_2
       ? [
           {
-            name: env.DEMO_USER_NAME_2 ?? 'Marcus Chen',
+            name: env.DEMO_USER_NAME_2 ?? 'Vishnu K',
             email: env.DEMO_USER_EMAIL_2,
             password: env.DEMO_USER_PASSWORD_2,
             role: 'USER' as const,
@@ -112,7 +112,7 @@ async function seed(): Promise<void> {
     const passwordHash = await bcrypt.hash(account.password, env.BCRYPT_ROUNDS);
     const user = await prisma.user.upsert({
       where: { email },
-      update: { name: account.name, passwordHash, role: account.role },
+      update: { name: account.name, role: account.role },
       create: {
         name: account.name,
         email,

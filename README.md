@@ -1,66 +1,68 @@
 # AquaOps
 
-AquaOps tracks marine equipment across a shared inventory. When an operator takes a camera out for inspection, they can mark it **In Use** directly in the equipment list. Everyone else with the dashboard open sees the change without refreshing.
+AquaOps is a small app for keeping track of shared marine equipment. Say you're taking a camera out for an inspection: you mark it **In Use** right in the list, and everyone else with the dashboard open sees that straight away, no refresh needed.
 
-Each item has a name, a type, a status and a generated code such as `CAM-002`. You can search by name, code or type, then filter by status. The counts at the top always cover the full inventory, even when you're looking at a filtered list.
+Every item has a name, type, status and an auto-generated code like `CAM-002`. You can search by name, code or type and filter by status. The counts at the top are always for the whole inventory, not just what you've filtered down to.
 
-## Run with Docker
+## Running it with Docker
 
-You'll need Docker Desktop or Docker Engine with Compose v2. Run the commands from the repository root.
+You need Docker Desktop, or Docker Engine with Compose v2. Run everything from the repo root.
 
-If you don't already have a root `.env` file, copy the template.
+First, create a `.env` file if you don't have one:
 
 ```sh
 cp .env.example .env
 ```
 
-Set the PostgreSQL password and a `JWT_SECRET` of at least 32 characters. For a local demo, fill in the two sets of `DEMO_USER_*` credentials and set both flags in the root `.env` file.
+Set a PostgreSQL password and a `JWT_SECRET` (at least 32 characters). If you want demo data, fill in both sets of `DEMO_USER_*` credentials and turn on these two flags:
 
 ```dotenv
 SEED_DEMO_DATA=true
 ALLOW_DEMO_SEED=true
 ```
 
-The seed script creates an admin, an operator and ten sample items. Leave demo seeding disabled outside a demo environment.
+This gives you an admin, an operator and ten sample items. Don't turn it on anywhere that isn't a demo.
+
+Then start it up:
 
 ```sh
 docker compose up --build -d
 docker compose ps -a
 ```
 
-The backend waits for PostgreSQL, applies pending migrations and runs the seed script if enabled. Once the services are healthy, open [AquaOps](http://localhost:5173). You can also check [API health](http://localhost:3000/health).
+The backend waits for Postgres, runs any pending migrations, and seeds the data if you asked for it. When everything shows healthy, open [localhost:5173](http://localhost:5173). There's also a [health check](http://localhost:3000/health) for the API.
 
-If PostgreSQL is already running on your computer, set `POSTGRES_PORT=5433` in the root `.env` before starting Compose. The backend still connects to `postgres:5432` inside Docker.
+Already running Postgres on your machine? Add `POSTGRES_PORT=5433` to the root `.env` before starting. Inside Docker, the backend still talks to `postgres:5432`.
 
-To stop the app and keep the database volume, run `docker compose down`. Start it again with `docker compose up -d`.
+`docker compose down` stops the app but keeps your data. `docker compose up -d` brings it back.
 
 ## Accounts and permissions
 
-Use the **Admin** demo account to try the full workflow, including deletion. Sign in with the credentials you set in the environment file. Anyone who registers at `/register` starts as an **Operator**.
+Log in with the **Admin** demo account (the credentials from your `.env`) if you want to try everything, including delete. Anyone who signs up at `/register` becomes an **Operator**.
 
 | Action | Operator (`USER`) | Admin (`ADMIN`) |
 | --- | --- | --- |
 | View, search and filter equipment | Yes | Yes |
-| Add equipment, edit details and change status | Yes | Yes |
+| Add, edit and change status | Yes | Yes |
 | Delete equipment | No | Yes |
 | Manage accounts at `/users` | No | Yes |
 
-Admins can change another user's role or remove their account. They can't demote or delete themselves.
+Admins can change other people's roles or remove their accounts, but they can't demote or delete themselves.
 
-## Try a live update
+## See the live updates for yourself
 
-1. Sign in as Admin in a regular browser window and as Operator in a private window. Wait for **Live** in both.
-2. As Admin, add a camera named **Deck Camera** and set it to **Available**. Check that it appears in the operator's window.
-3. As Operator, change the camera to **In Use**. The admin's row and inventory counts should update without a refresh.
-4. Disconnect the operator’s browser from the network while keeping the admin online. Change the camera to **Maintenance** as Admin. Reconnect the operator and check that the missed change appears.
-5. To test reconnection, leave both windows open and run `docker compose restart backend`. Watch the connection indicator return to **Live**.
-6. Delete the camera as Admin. It should disappear from both windows.
+1. Log in as Admin in a normal window and as Operator in a private one. Wait until both say **Live**.
+2. As Admin, add a camera called **Deck Camera** with status **Available**. It should show up for the operator.
+3. As Operator, switch it to **In Use**. The admin's row and counts should update on their own.
+4. Take the operator's browser offline (keep the admin online), then set the camera to **Maintenance** as Admin. Reconnect the operator and the missed change should appear.
+5. With both windows open, run `docker compose restart backend`. The indicator should find its way back to **Live**.
+6. Delete the camera as Admin. It disappears from both.
 
-## Run locally without Docker
+## Running without Docker
 
-Use Node.js 22, npm 10 and PostgreSQL 15 or later. The Docker setup uses PostgreSQL 17.
+You'll need Node.js 22, npm 10 and PostgreSQL 15 or newer (the Docker setup uses 17).
 
-Create the development database and a separate test database if they don't already exist. Copy the backend template only on first setup.
+Create a dev database and a separate test database, and copy the backend env template. You only need to do this once.
 
 ```sh
 createdb aquaops
@@ -68,9 +70,9 @@ createdb aquaops_test
 cp backend/.env.example backend/.env
 ```
 
-In `backend/.env`, point `DATABASE_URL` at `aquaops` and `TEST_DATABASE_URL` at `aquaops_test`. Set `JWT_SECRET` and the demo credentials. Keep both environment files out of Git.
+In `backend/.env`, point `DATABASE_URL` to `aquaops` and `TEST_DATABASE_URL` to `aquaops_test`, then set `JWT_SECRET` and the demo credentials. Don't commit either env file.
 
-Start the API in one terminal.
+Start the API:
 
 ```sh
 cd backend
@@ -81,7 +83,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open a second terminal at the repository root and start the frontend.
+And in a second terminal, the frontend:
 
 ```sh
 cd frontend
@@ -89,47 +91,45 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). Vite forwards `/api` and `/socket.io/` to the backend on port 3000. Nginx handles the same paths in Docker. Leave `VITE_API_BASE_URL` and `VITE_SOCKET_URL` blank when using either proxy.
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` and `/socket.io/` to the backend on port 3000 (Nginx does the same in Docker), so leave `VITE_API_BASE_URL` and `VITE_SOCKET_URL` blank.
 
-## How updates reach other tabs
+## How live updates work
 
-The React client sends edits to the Express API over HTTP. Prisma saves the equipment change and its event in a single PostgreSQL transaction. Socket.IO broadcasts the event after the transaction commits. If the write fails, the UI restores the previous status and other tabs receive no event.
+Edits go from the React app to the Express API over plain HTTP. Prisma saves the change and an event record in one PostgreSQL transaction, and Socket.IO only broadcasts after that commits. If the write fails, the UI puts the old status back and nobody else hears about it.
 
-When a client reconnects, it sends its token and the last event ID it processed. The server replays newer events. The client uses event IDs to ignore duplicates. Deleting an item leaves its event history intact, so a tab that missed the deletion can catch up.
+When a client reconnects, it sends its token and the ID of the last event it handled. The server replays everything newer, and the client skips duplicates by ID. Deleting an item doesn't delete its event history, so a tab that missed the deletion can still catch up.
 
-Two people can also open the same edit form. If the client sends `expectedUpdatedAt` and the saved record has changed since then, the API returns `409 EQUIPMENT_CONFLICT`. Reopen the item to review the latest values before saving again.
+There's also the case where two people have the same item open for editing. If the request includes `expectedUpdatedAt` and the record has changed since, the API responds with `409 EQUIPMENT_CONFLICT`. Reopen the item, check the latest values and save again.
 
-## API reference
+## API
 
-The health check, login and registration are public. Other routes require an `Authorization: Bearer <token>` header. Admin-only routes return `403` for operators.
+Health, login and registration are public. Everything else needs an `Authorization: Bearer <token>` header, and admin routes return `403` to operators.
 
-| Method | Path | Purpose |
+| Method | Path | What it does |
 | --- | --- | --- |
-| GET | `/health` | Check database connectivity |
-| POST | `/api/auth/register` | Create an operator account |
-| POST | `/api/auth/login` | Sign in with email and password |
-| GET | `/api/auth/me` | Get the current user and role |
-| POST | `/api/auth/logout` | Revoke the session and disconnect its sockets |
-| GET | `/api/equipment` | List equipment and inventory counts |
-| POST | `/api/equipment` | Create an item and generate its code |
-| GET | `/api/equipment/:id` | Fetch an item by UUID |
-| PATCH | `/api/equipment/:id` | Edit the name, type or status |
-| PATCH | `/api/equipment/:id/status` | Change only the status |
-| DELETE | `/api/equipment/:id` | Delete an item (Admin) |
-| GET | `/api/users` | List accounts (Admin) |
-| PATCH | `/api/users/:id/role` | Change a role (Admin) |
-| DELETE | `/api/users/:id` | Remove an account (Admin) |
-| GET | `/api/events` | Fetch events after a cursor |
+| GET | `/health` | Checks the database connection |
+| POST | `/api/auth/register` | Creates an operator account |
+| POST | `/api/auth/login` | Logs in with email and password |
+| GET | `/api/auth/me` | Returns the current user and role |
+| POST | `/api/auth/logout` | Revokes the session and disconnects its sockets |
+| GET | `/api/equipment` | Lists equipment with inventory counts |
+| POST | `/api/equipment` | Creates an item and its code |
+| GET | `/api/equipment/:id` | Gets one item by UUID |
+| PATCH | `/api/equipment/:id` | Edits name, type or status |
+| PATCH | `/api/equipment/:id/status` | Changes just the status |
+| DELETE | `/api/equipment/:id` | Deletes an item (Admin) |
+| GET | `/api/users` | Lists accounts (Admin) |
+| PATCH | `/api/users/:id/role` | Changes a role (Admin) |
+| DELETE | `/api/users/:id` | Removes an account (Admin) |
+| GET | `/api/events` | Gets events after a cursor |
 
-The inventory endpoint accepts `q`, `type`, `status`, `sortBy`, `sortDir`, `page` and `limit`. For example, `GET /api/equipment?q=camera&status=AVAILABLE` finds cameras ready to use. The other status values are `IN_USE` and `MAINTENANCE`.
+`GET /api/equipment` takes `q`, `type`, `status`, `sortBy`, `sortDir`, `page` and `limit`. For example, `?q=camera&status=AVAILABLE` finds cameras that are free. The other statuses are `IN_USE` and `MAINTENANCE`.
 
-Socket.IO uses `equipment:created`, `equipment:updated`, `equipment:statusChanged` and `equipment:deleted` for inventory changes. The server reports replay completion or failure through `equipment:sync_complete` and `equipment:sync_error`.
+Inventory changes are sent as `equipment:created`, `equipment:updated`, `equipment:statusChanged` and `equipment:deleted`. After a replay, the server sends `equipment:sync_complete`, or `equipment:sync_error` if it failed.
 
 ## Tests
 
-Run each block from the repository root. The backend tests clean up their own data. Use a dedicated database whose name ends in `_test`.
-
-The migration step reads `TEST_DATABASE_URL` from the backend environment and checks the database name before running migrations.
+Run these from the repo root. Backend tests clean up after themselves, but give them their own database with a name ending in `_test`. The commands below check that before running migrations.
 
 ```sh
 cd backend
@@ -140,24 +140,26 @@ cd backend
 )
 ```
 
-The frontend tests run without PostgreSQL.
+Frontend tests don't need Postgres:
 
 ```sh
 cd frontend
 npm test
 ```
 
-Both directories also support `npm run typecheck`, `npm run lint` and `npm run build`.
+Both folders also have `npm run typecheck`, `npm run lint` and `npm run build`.
 
 ## Troubleshooting
 
-| Symptom | What to check |
+| Problem | What to check |
 | --- | --- |
-| A port is already in use | Check `WEB_PORT`, `API_PORT` and `POSTGRES_PORT` in the root `.env`. Stop any local dev server using the same port. |
-| The backend stays unhealthy | Run `docker compose logs --tail=50 backend`. Check the migration and seed output before restarting. |
-| The Delete action is missing | Check your role in the profile menu. Only admins can delete equipment. |
-| The dashboard stays offline | Check API health, sign in again if the session expired and verify the proxy forwards `/socket.io/`. |
+| Port already in use | `WEB_PORT`, `API_PORT` and `POSTGRES_PORT` in the root `.env`. Also stop any local dev server on that port. |
+| Backend stays unhealthy | Run `docker compose logs --tail=50 backend` and look at the migration and seed output before restarting. |
+| No Delete button | Check your role in the profile menu. Only admins can delete. |
+| Dashboard stays offline | Check API health, log in again if your session expired, and make sure the proxy forwards `/socket.io/`. |
 
-## Current limits
+## Known limitations
 
-AquaOps runs one backend instance. Running several instances would require coordinating Socket.IO broadcasts across them. The event log has no automatic cleanup yet, so it grows with each change. The browser stores the session token in `localStorage`.
+- It only runs as a single backend instance. Running more would mean coordinating Socket.IO broadcasts between them.
+- The event log is never cleaned up, so it keeps growing.
+- The session token is stored in `localStorage`.
